@@ -1,0 +1,170 @@
+# docker-compose.kag.yml
+# OpenSPG/KAG for documentador - Knowledge Augmented Generation
+#
+# Levantar con:
+#   docker compose -f docker-compose.kag.yml up -d
+#
+# Requisitos:
+#   - El stack principal (docker-compose.yml) debe estar ejecutándose
+#   - Compartirán la red 'estimation-network'
+
+version: "3.7"
+
+services:
+  # ----------------------------------------------------------------
+  # KAG/OpenSPG Server
+  # Puerto: 8887 (NO colisiona con 8000, 8001, 5672, 6379, 9000)
+  # ----------------------------------------------------------------
+  kag-server:
+    image: spg-registry.us-west-1.cr.aliyuncs.com/spg/openspg-server:latest
+    container_name: kag-server
+    restart: unless-stopped
+    ports:
+      - "8887:8887"    # KAG API
+    depends_on:
+      - kag-mysql
+      - kag-neo4j
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      TZ: UTC    # Cambiado de Asia/Shanghai a UTC
+      LANG: C.UTF-8
+    command:
+      - "java"
+      - "-Dfile.encoding=UTF-8"
+      - "-Xms2048m"
+      - "-Xmx8192m"
+      - "-jar"
+      - "arks-sofa-boot-0.0.1-SNAPSHOT-executable.jar"
+      - "--server.repository.impl.jdbc.host=kag-mysql"
+      - "--server.repository.impl.jdbc.password=openspg"
+      - "--builder.model.execute.num=20"
+      - "--cloud.ext.graphstore.url=neo4j://kag-neo4j:7687?user=neo4j&password=neo4j@openspg&database=neo4j"
+      - "--cloud.ext.searchengine.url=neo4j://kag-neo4j:7687?user=neo4j&password=neo4j@openspg&database=neo4j"
+    networks:
+      - estimation-network    # MISMA red que documentador
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8887/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 8G
+        reservations:
+          cpus: '1'
+          memory: 4G
+
+  # ----------------------------------------------------------------
+  # MySQL para KAG (separado del MySQL del proyecto, si lo hubiera)
+  # ----------------------------------------------------------------
+  kag-mysql:
+    image: spg-registry.us-west-1.cr.aliyuncs.com/spg/openspg-mysql:latest
+    container_name: kag-mysql
+    restart: unless-stopped
+    environment:
+      TZ: UTC
+      LANG: C.UTF-8
+      MYSQL_ROOT_PASSWORD: openspg
+      MYSQL_DATABASE: openspg
+    ports:
+      - "13306:3306"    # Puerto mapeado a 13306 para NO colisionar con MySQL local (3306)
+    command:
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_general_ci"
+    networks:
+      - estimation-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 1G
+
+  # ----------------------------------------------------------------
+  # Neo4j para Knowledge Graph (KAG/OpenSPG)
+  # Puerto: 7474 (HTTP), 7687 (Bolt)
+  # ----------------------------------------------------------------
+  kag-neo4j:
+    image: spg-registry.us-west-1.cr.aliyuncs.com/spg/openspg-neo4j:latest
+    container_name: kag-neo4j
+    restart: unless-stopped
+    ports:
+      - "17474:7474"    # HTTP - mapeado para NO colisionar
+      - "17687:7687"    # Bolt - mapeado para NO colisionar
+    environment:
+      - TZ=UTC
+      - NEO4J_AUTH=neo4j/neo4j@openspg
+      - NEO4J_PLUGINS=["apoc"]
+      - NEO4J_server_memory_heap_initial__size=1G
+      - NEO4J_server_memory_heap_max__size=4G
+      - NEO4J_server_memory_pagecache_size=1G
+      - NEO4J_apoc_export_file_enabled=true
+      - NEO4J_apoc_import_file_enabled=true
+      - NEO4J_dbms_security_procedures_unrestricted=*
+      - NEO4J_dbms_security_procedures_allowlist=*
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - kag-neo4j-data:/data
+    networks:
+      - estimation-network
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "neo4j@openspg", "RETURN 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 6G
+        reservations:
+          cpus: '1'
+          memory: 3G
+
+  # ----------------------------------------------------------------
+  # MinIO para KAG (OPCIONAL - si quieres separar del MinIO principal)
+  # NOTA: Por defecto, KAG usará el MinIO del documentador (puerto 9000)
+  # Este servicio está comentado para evitar duplicados
+  # ----------------------------------------------------------------
+  # kag-minio:
+  #   image: spg-registry.us-west-1.cr.aliyuncs.com/spg/openspg-minio:latest
+  #   container_name: kag-minio
+  #   command: server --console-address ":9001" /data
+  #   restart: always
+  #   environment:
+  #     MINIO_ACCESS_KEY: minio
+  #     MINIO_SECRET_KEY: minio@openspg
+  #     TZ: UTC
+  #   ports:
+  #     - "19000:9000"
+  #     - "19001:9001"
+  #   volumes:
+  #     - /etc/localtime:/etc/localtime:ro
+  #   networks:
+  #     - estimation-network
+
+# ----------------------------------------------------------------
+# Red compartida con documentador
+# IMPORTANTE: Esta red debe existir (creada por docker-compose.yml)
+# Si da error, ejecutar primero: docker compose up -d (del compose principal)
+# ----------------------------------------------------------------
+networks:
+  estimation-network:
+    external: true    # La red ya existe, definida en docker-compose.yml
+
+# Volúmenes para persistencia
+volumes:
+  kag-neo4j-data:

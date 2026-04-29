@@ -1,0 +1,269 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+*.egg-info/
+dist/
+build/
+*.egg-info/
+.eggs/
+*.manifest
+*.spec
+
+# Virtual Environments
+venv/
+.venv/
+ENV/
+env/
+.ENV/
+*.venv/
+
+# IDEs y Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+*.coverage
+.coverage.*
+coverage.xml
+*.cover
+
+# Logs
+*.log
+logs/
+
+# Environment y Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Build artifacts
+*.pyd
+*.pyo
+
+# Distribution / Packaging
+.Python/
+*.egg-info/
+.eggs/
+*.egg-info/
+dist/
+build/
+eggs/
+sdist/
+wheels/
+*.egg
+
+# Unit test / coverage reports
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+*.py,cover
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy/
+
+# OS-specific
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+.icon
+._*
+
+# Linux
+*~
+
+# Project-specific
+data/staging/*
+!data/staging/.gitkeep
+data/output/*
+!data/output/.gitkeep
+
+# MinIO / Local storage
+minio_data/
+*.minio.*
+
+# RabbitMQ
+rabbitmq_data/
+
+# Redis
+redis_data/
+dump.rdb
+appendonly.aof
+
+# Docker volumes (local)
+volumes/
+
+# Temp files
+tmp/
+temp/
+*.tmp
+
+# Documentation build (if generated)
+docs/_build/
+docs/build/
+site/
+
+# LaTeX files (generated)
+*.aux
+*.log
+*.toc
+*.out
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.pdf
+!manualTecnico/main.pdf
+!manualAdministracion/main.pdf
+
+# Node.js (for scripts)
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# AI tooling artifacts
+.claude/
+.cursor/
+.codex/
+*.safetensors
+*.pth
+*.ckpt
+
+# Engram memory (local)
+.memory/
+*.memory
+
+# Session files (local)
+.session*
+*.session
+
+# Secretos / credenciales
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.json
+service-account.json
+*.pem
+*.key
+*token*
+*secret*
+
+# Scripts temporales con credenciales
+add_ssh_key_to_github.py
+add_ssh_to_github.py
+check_token.py
+create_and_push.py
+create_github_repo.py
+
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.json
+service-account.json
+*.pem
+*.key
+*token*
+*secret*
+add_ssh_key_to_github.py
+add_ssh_to_github.py
+check_token.py
+create_and_push.py
+create_github_repo.py
+
+# Credenciales Git / GitHub
+.git-credentials
+.gitcredentials
+*.credentials
+
+# Secretos
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.json
+service-account.json
+*.pem
+*.key
+*token*
+*secret*
+
+# Scripts temporales peligrosos
+add_ssh_key_to_github.py
+add_ssh_to_github.py
+check_token.py
+create_and_push.py
+create_github_repo.py
+
+# Scripts locales con tokens o automatizaciones peligrosas
+check_and_create_repo.py
+push_with_token.py
+add_ssh_key_to_github.py
+add_ssh_to_github.py
+check_token.py
+create_and_push.py
+create_github_repo.py
+
+# Credenciales Git / GitHub
+.git-credentials
+.gitcredentials
+*.credentials
+
+# Secretos
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.json
+service-account.json
+*.pem
+*.key
+*token*
+*secret*
